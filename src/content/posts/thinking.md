@@ -13,6 +13,7 @@ description: 一点小想法。
 
 已整理：
 
+- [提示词会被遗忘，结构不会：从 poteto 的六条提示词心得读 pstack](/posts/pstack-prompts-to-structure/)
 - [把工作交给 Agent，但不把判断交出去：读 Addy Osmani《Critical thinking when agents do the work》](/posts/critical-thinking-agents/)
 - [接管协议，还是旁听终端：T3 Code 与 Orca 的技术实现解析](/posts/t3code-vs-orca/)
 - [常驻 Agent 并不常驻：五个基础部件如何撑起一个无人值守的系统](/posts/building-always-on-agents/)
