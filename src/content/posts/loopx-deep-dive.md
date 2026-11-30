@@ -1,7 +1,7 @@
 ---
 author: Duang
 pubDatetime: 2026-11-30T21:00:00+08:00
-title: "LoopX 深度解析：长程 Agent 的难点不在推理，而在状态提交"
+title: "LoopX 深度解析：长程 Agent 的控制面是怎么设计的"
 featured: false
 draft: false
 tags:
