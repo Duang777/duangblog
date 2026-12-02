@@ -13,8 +13,6 @@ import HomePhenology from "@/components/HomePhenology.astro";
 import HomeIdeaJar from "@/components/HomeIdeaJar.astro";
 import HomeColumnSection from "@/components/HomeColumnSection.astro";
 import HomeDualLang from "@/components/HomeDualLang.astro";
-import sketchTakingNote from "@/assets/notion/oc-taking-note.svg?raw";
-import sketchPuzzle from "@/assets/notion/oc-puzzle.svg?raw";
 import { GoopCta } from "@/components/goop/GoopCta";
 import { getSortedPosts } from "@/utils/getSortedPosts";
 import { getPostSlugPath, getPostUrl } from "@/utils/getPostPaths";
@@ -151,13 +149,6 @@ const termIdeas = [
     <div class="home-seam" aria-hidden="true"></div>
 
     <div class="app-layout home-aside-notes-wrap">
-      <div class="home-hairline">
-        <div
-          data-figure="keyboard"
-          data-label="一块键盘。指针下的键会陷下去，旁边的键跟着沉一点。"
-        >
-        </div>
-      </div>
       <div class="home-aside-notes">
         <HomeIdeaJar
           totalPosts={sortedPosts.length}
@@ -173,10 +164,6 @@ const termIdeas = [
       <div id="posts" class="home-columns scroll-mt-24">
         <div class="home-columns-meta">
           <HomeDateStamp />
-          <div class="home-notion-row" aria-hidden="true">
-            <span class="home-notion-figure" set:html={sketchTakingNote} />
-            <span class="home-notion-figure" set:html={sketchPuzzle} />
-          </div>
           <HomeWritingStatus />
         </div>
 

@@ -1,6 +1,6 @@
-import { keyboard, riffle, type Figure } from "@lucasmarkes/hairline";
+import { riffle, type Figure } from "@lucasmarkes/hairline";
 
-const mountFigure = { keyboard, riffle } as const;
+const mountFigure = { riffle } as const;
 
 type FigureName = keyof typeof mountFigure;
 
@@ -12,13 +12,13 @@ function clearFigures() {
 }
 
 function isFigureName(name: string | undefined): name is FigureName {
-  return name === "keyboard" || name === "riffle";
+  return name === "riffle";
 }
 
 function mountFigures() {
   clearFigures();
   const hosts = document.querySelectorAll<HTMLElement>(
-    ".home-hairline [data-figure], .home-hero-figure [data-figure]"
+    ".home-hero-figure [data-figure]"
   );
   hosts.forEach(host => {
     const name = host.dataset.figure;
@@ -36,7 +36,7 @@ function mountFigures() {
 export function bindHomeHairline() {
   const w = window as unknown as { __homeHairlineBound?: boolean };
   const boot = () => {
-    if (!document.querySelector(".home-hairline, .home-hero-figure")) {
+    if (!document.querySelector(".home-hero-figure")) {
       clearFigures();
       return;
     }
