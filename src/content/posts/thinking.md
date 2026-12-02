@@ -13,6 +13,7 @@ description: 一点小想法。
 
 已整理：
 
+- [从零搭一个多 Agent 编排器：读 Erwin 的四层架构，以及我认为还缺的那道写入边界](/posts/multi-agent-orchestrator-layers/)
 - [提示词会被遗忘，结构不会：从 poteto 的六条提示词心得读 pstack](/posts/pstack-prompts-to-structure/)
 - [把工作交给 Agent，但不把判断交出去：读 Addy Osmani《Critical thinking when agents do the work》](/posts/critical-thinking-agents/)
 - [接管协议，还是旁听终端：T3 Code 与 Orca 的技术实现解析](/posts/t3code-vs-orca/)
