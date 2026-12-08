@@ -13,6 +13,7 @@ description: 一点小想法。
 
 已整理：
 
+- [文风可以交给 Agent，信息量不能：读 Addy Osmani《Good writing, with or without an agent》](/posts/good-writing-with-agents/)
 - [事件驱动架构的三项基本功：读 David Boyne《Fundamentals of event-driven architecture》](/posts/eda-fundamentals-boyne/)
 - [编排器的地基是一个终端多开器：读 AKR《vibe 一个 agent 编排器第一天》](/posts/terminal-multiplexer-orchestrator/)
 - [从零搭一个多 Agent 编排器：读 Erwin 的四层架构，以及我认为还缺的那道写入边界](/posts/multi-agent-orchestrator-layers/)
