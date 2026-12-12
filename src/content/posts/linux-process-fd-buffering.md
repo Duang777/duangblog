@@ -1,7 +1,7 @@
 ---
 author: Duang
 pubDatetime: 2026-12-12T18:01:00+08:00
-title: Linux 深度教学（一）：进程、文件描述符与缓冲，Agent 执行命令时到底发生了什么
+title: Linux 学习笔记（一）：进程、文件描述符与缓冲，Agent 执行命令时到底发生了什么
 featured: false
 draft: false
 tags:
@@ -979,4 +979,4 @@ apt-get update && apt-get install -y strace procps psmisc lsof iproute2 python3 
 
 回到开篇的两个现象。端口残留，是因为 harness 只知道一个 PID，而命令长成了一棵树；输出消失，是因为管道另一头的程序看到自己不在终端里，于是把输出攒了起来，又在被信号杀死时把它们带走了。这两件事都发生在 fork 与 exec 之间那个看不见的空隙里，也都可以在那个空隙里提前处理。
 
-第 7.2 节留下了一个问题：给程序套一层伪终端，能让它恢复行缓冲，代价却是终端控制序列、回显和 stdout 与 stderr 的合并。终端到底是什么，为什么 harness 有时愿意付这个代价，甚至让一个 shell 一直开着，是下一篇要讲的内容：[Linux 深度教学（二）：终端与 PTY，持久 shell 还是每次快照](/posts/linux-tty-pty-shell/)。
+第 7.2 节留下了一个问题：给程序套一层伪终端，能让它恢复行缓冲，代价却是终端控制序列、回显和 stdout 与 stderr 的合并。终端到底是什么，为什么 harness 有时愿意付这个代价，甚至让一个 shell 一直开着，是下一篇要讲的内容：[Linux 学习笔记（二）：终端与 PTY，持久 shell 还是每次快照](/posts/linux-tty-pty-shell/)。

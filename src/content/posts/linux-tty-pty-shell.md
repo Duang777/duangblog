@@ -1,7 +1,7 @@
 ---
 author: Duang
 pubDatetime: 2026-12-12T18:02:00+08:00
-title: Linux 深度教学（二）：终端与 PTY，Agent 的 shell 是持久会话还是每次快照
+title: Linux 学习笔记（二）：终端与 PTY，Agent 的 shell 是持久会话还是每次快照
 featured: false
 draft: false
 tags:
@@ -12,7 +12,7 @@ description: Agent 执行 git log 卡住、输出里混进 ^[[32m、export 过�
 > **系列总览（共 4 篇）**
 > ① [进程、文件描述符与缓冲](/posts/linux-process-fd-buffering/)（上一篇）　② 终端与 PTY（本篇）　③ [本地沙箱：bwrap 与 socat](/posts/linux-sandbox-bwrap-socat/)（下一篇）　④ [容器、微虚拟机与排障](/posts/linux-container-microvm-debug/)
 
-> 阅读目标：读完本篇，你应该能够回答三个问题：同一条命令为什么在终端里和在 Agent 里表现不同；Ctrl-C、回显、颜色、分页器分别是谁在处理；一个 Agent harness 应该给命令配一个终端，还是不配。文中所有实验都在 OrbStack 上的 Debian 12 容器里跑过（内核 7.2，aarch64），输出为真实结果，只做了裁剪。
+> 本篇想弄清三个问题：同一条命令为什么在终端里和在 Agent 里表现不同；Ctrl-C、回显、颜色、分页器分别是谁在处理；一个 Agent harness 应该给命令配一个终端，还是不配。文中所有实验都在 OrbStack 上的 Debian 12 容器里跑过（内核 7.2，aarch64），输出为真实结果，只做了裁剪。
 
 ## 开篇：三个看起来无关的现象
 

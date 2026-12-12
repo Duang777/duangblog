@@ -1,17 +1,17 @@
 ---
 author: Duang
 pubDatetime: 2026-12-12T18:00:00+08:00
-title: Linux 深度教学
+title: Linux 学习笔记
 featured: true
 draft: false
 tags:
   - Linux
-description: Linux 深度教学系列入口：Agent 执行一条命令时，底下的进程、终端、沙箱和容器分别在做什么。
+description: Linux 学习笔记系列入口：Agent 执行一条命令时，底下的进程、终端、沙箱和容器分别在做什么。
 ---
 
 标签：[Linux](/tags/Linux/)。
 
-Coding Agent 能做的事最终都要落成一条命令。模型只负责说出要执行什么，真正启动进程、收集输出、在超时后清场、限制它能碰到的文件和网络的，是外面那层 harness，而 harness 的大部分代码都在和 Linux 打交道。这个系列从这个角度补 Linux：每篇先讲机制，再讲它在 Agent 执行层里对应的问题，最后给可以在容器里亲手跑的实验。
+Coding Agent 能做的事最终都要落成一条命令。模型只负责说出要执行什么，真正启动进程、收集输出、在超时后清场、限制它能碰到的文件和网络的，是外面那层 harness，而 harness 的大部分代码都在和 Linux 打交道。这个系列是我从这个角度补 Linux 时边学边记的笔记：每篇先讲机制，再讲它在 Agent 执行层里对应的问题，最后给可以在容器里亲手跑的实验。
 
 已写：
 

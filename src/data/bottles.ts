@@ -336,28 +336,28 @@ export const BOTTLES: BottleDef[] = [
     name: "进程树瓶",
     note: "矮肚药瓶，里面长着一棵小进程树。只拔树根，枝叶还在。",
     src: "/images/childlike-sketch-process-tree.png",
-    foundIn: "Linux 深度教学 · 进程与缓冲",
+    foundIn: "Linux 学习笔记 · 进程与缓冲",
   },
   {
     id: "terminal-bottle",
     name: "终端瓶",
     note: "瓶肚上画着一个提示符和光标。有人在等它说话。",
     src: "/images/childlike-sketch-terminal-bottle.png",
-    foundIn: "Linux 深度教学 · 终端与 PTY",
+    foundIn: "Linux 学习笔记 · 终端与 PTY",
   },
   {
     id: "sandbox-cage-bottle",
     name: "沙箱瓶",
     note: "瓶身一圈竖栏，中间挂把小锁。里面看得见外面，出不去。",
     src: "/images/childlike-sketch-sandbox-cage.png",
-    foundIn: "Linux 深度教学 · 本地沙箱",
+    foundIn: "Linux 学习笔记 · 本地沙箱",
   },
   {
     id: "container-boxes-bottle",
     name: "集装瓶",
     note: "瓶里叠着几只纸箱，每只都以为自己是整台机器。",
     src: "/images/childlike-sketch-container-boxes.png",
-    foundIn: "Linux 深度教学 · 容器与微虚拟机",
+    foundIn: "Linux 学习笔记 · 容器与微虚拟机",
   },
 ];
 

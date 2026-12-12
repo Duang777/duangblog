@@ -1,7 +1,7 @@
 ---
 author: Duang
 pubDatetime: 2026-12-12T18:04:00+08:00
-title: Linux 深度教学（四）：容器、微虚拟机与排障
+title: Linux 学习笔记（四）：容器、微虚拟机与排障
 featured: false
 draft: false
 tags:
@@ -12,7 +12,7 @@ description: 云端 Agent 的每个任务都跑在一个容器或微虚拟机里
 > **系列总览（共 4 篇）**
 > ① 进程、文件描述符与缓冲　② 终端与 PTY　③ 本地沙箱：bwrap 与 socat（上一篇）　④ 容器、微虚拟机与排障（本篇）
 
-> 阅读目标：读完本篇，你应该能够回答四个问题：一个容器由哪几种内核机制拼成；cgroup v2 怎样限制内存、进程数和 CPU，超限之后分别会发生什么；容器、gVisor 和微虚拟机在隔离强度上差在哪里；以及 Agent 的命令在沙箱里失败时，应当按什么顺序去找证据。
+> 本篇想弄清四个问题：一个容器由哪几种内核机制拼成；cgroup v2 怎样限制内存、进程数和 CPU，超限之后分别会发生什么；容器、gVisor 和微虚拟机在隔离强度上差在哪里；以及 Agent 的命令在沙箱里失败时，应当按什么顺序去找证据。
 
 实验环境：Mac 上的 OrbStack，Debian 12 容器，内核 `7.2.12-orbstack`，aarch64，cgroup v2。需要创建 cgroup 子组和 namespace 的实验使用 `docker run --rm --privileged linux-lab bash -c '...'`，镜像里预装了 strace、procps、iproute2、util-linux、bubblewrap、socat、python3 等工具。文中贴出的输出都来自真实运行，只做了裁剪。
 
@@ -817,4 +817,4 @@ docker run --rm --memory 64m --memory-swap 64m debian:bookworm \
 
 这四层有一个共同点：模型看到的只是命令的输出，而决定命令命运的状态，散落在进程表、终端设置、namespace 和 cgroup 的接口文件里。我们认为，Agent harness 的工程质量，很大程度上取决于它能否把这些状态收集起来，在 Agent 需要的时候交给它。模型决定了 Agent 想做什么，执行层决定了 Agent 实际能做成什么。
 
-系列入口：[Linux 深度教学](/posts/linux-column/)。
+系列入口：[Linux 学习笔记](/posts/linux-column/)。
