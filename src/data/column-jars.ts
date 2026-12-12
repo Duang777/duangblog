@@ -54,6 +54,11 @@ const COLUMN_JARS: Record<string, ColumnJarSpec> = {
     caption: "MySQL 瓶",
     hint: "细颈烧瓶 · 从一条 SQL 往下灌",
   },
+  Linux: {
+    kind: "flask",
+    caption: "Linux 瓶",
+    hint: "细颈烧瓶 · 从一个子进程灌到一台微虚拟机",
+  },
   高性能后端实战: {
     kind: "wide",
     caption: "性能瓶",
@@ -96,6 +101,7 @@ const COLUMN_JAR_PRIORITY = [
   "请求过境",
   "Agent 系统架构设计",
   "MySQL",
+  "Linux",
   "高性能后端实战",
   "进程",
   "易混专栏",

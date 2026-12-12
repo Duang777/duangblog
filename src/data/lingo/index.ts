@@ -18,6 +18,10 @@ import { HARNESS_ESSAY_LINGO } from "./harness-essay";
 import { CODE_MODE_LINGO } from "./code-mode";
 import { PSTACK_LINGO } from "./pstack";
 import { PRODUCTION_OBS_LINGO } from "./production-obs";
+import { LINUX_PROCESS_LINGO } from "./linux-process";
+import { LINUX_TTY_LINGO } from "./linux-tty";
+import { LINUX_SANDBOX_LINGO } from "./linux-sandbox";
+import { LINUX_CONTAINER_LINGO } from "./linux-container";
 
 export type { LingoTerm } from "./types";
 
@@ -73,5 +77,9 @@ export const LINGO_TERMS: LingoTerm[] = mergeLingoPacks(
   HARNESS_ESSAY_LINGO,
   CODE_MODE_LINGO,
   PSTACK_LINGO,
-  PRODUCTION_OBS_LINGO
+  PRODUCTION_OBS_LINGO,
+  LINUX_PROCESS_LINGO,
+  LINUX_TTY_LINGO,
+  LINUX_SANDBOX_LINGO,
+  LINUX_CONTAINER_LINGO
 );

@@ -115,6 +115,15 @@ Ten-part teaching series: architecture & one SQL journey → InnoDB → indexes 
 
 Do **not** fold into `后端专栏` alone unless the post is also a backend mechanism note with that parent tag.
 
+## Linux (standalone column)
+
+**Tag:** `Linux`  
+**Hub:** `src/content/posts/linux-column.md`
+
+Four-part series on the Linux layer under an agent harness: processes / fds / buffering → terminals and PTY → local sandbox with bwrap + socat → containers, microVMs and debugging. Every experiment is run in a Debian 12 container and the output pasted is real.
+
+Do **not** fold into `后端专栏` or `Agent` alone.
+
 ## 高性能后端实战 (standalone column)
 
 **Tag:** `高性能后端实战`  
@@ -249,6 +258,7 @@ End without a corporate-sounding checklist if the body already made the points. 
 - MySQL (一): `src/content/posts/mysql-architecture-sql-journey.md`
 - MySQL (二): `src/content/posts/mysql-innodb-core.md`
 - MySQL (三): `src/content/posts/mysql-index-design.md`
+- Linux hub: `src/content/posts/linux-column.md`
 - 高性能后端实战 hub: `src/content/posts/perf-backend.md`
 - 高性能后端实战 (一): `src/content/posts/perf-backend-metrics.md`
 - 易混专栏 hub: `src/content/posts/dont-mix.md`

@@ -6,6 +6,7 @@ const tagIntros: Record<string, string> = {
   "Agent 系统架构设计":
     "不绑框架，从定义、光谱到支柱与可靠性，把 Agent 系统拆开再装回去。",
   MySQL: "一条 SQL 从连接到落盘怎么走。",
+  Linux: "Agent 执行命令时，底下的进程、终端、沙箱和容器是怎么工作的。",
   高性能后端实战:
     "从度量尺子到 CPU、内存、并发与 IO，示例用 Python / Go 对照。",
   易混专栏: "把容易搅在一起的概念拆开讲清楚。",

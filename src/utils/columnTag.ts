@@ -9,6 +9,7 @@ const COLUMN_PRIORITY = [
   "进程",
   "易混专栏",
   "MySQL",
+  "Linux",
   "高性能后端实战",
   "Agent 系统架构设计",
   "Pi 深度解析",
