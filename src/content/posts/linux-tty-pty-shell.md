@@ -9,7 +9,7 @@ tags:
 description: Agent 执行 git log 卡住、输出里混进 ^[[32m、export 过的变量下一条命令就丢了，这三类问题都出在命令和 harness 之间有没有终端。本文从 line discipline、控制终端和 PTY 讲起，再对比每条命令新开 shell 加环境快照、持久 PTY 会话两种执行模型。
 ---
 
-> **系列总览（共 4 篇）**
+> <strong>系列总览（共 4 篇）</strong>
 > ① [进程、文件描述符与缓冲](/posts/linux-process-fd-buffering/)（上一篇）　② 终端与 PTY（本篇）　③ [本地沙箱：bwrap 与 socat](/posts/linux-sandbox-bwrap-socat/)（下一篇）　④ [容器、微虚拟机与排障](/posts/linux-container-microvm-debug/)
 
 > 本篇想弄清三个问题：同一条命令为什么在终端里和在 Agent 里表现不同；Ctrl-C、回显、颜色、分页器分别是谁在处理；一个 Agent harness 应该给命令配一个终端，还是不配。文中所有实验都在 OrbStack 上的 Debian 12 容器里跑过（内核 7.2，aarch64），输出为真实结果，只做了裁剪。
@@ -24,7 +24,7 @@ description: Agent 执行 git log 卡住、输出里混进 ^[[32m、export 过�
 
 第三种是状态丢失。Agent 在一条命令里执行了 `export FOO=bar` 或 `source .venv/bin/activate`，下一条命令里变量不见了，Python 又回到了系统版本。与此同时，`cd` 却往往是生效的。
 
-这三种现象分别出现在不同的场景里，但它们背后是同一个结构性问题。**命令与 harness 之间有没有一个终端，决定了程序以为自己在和人说话还是在和管道说话；而 harness 是让每条命令都从头开始，还是一直保持同一个 shell，决定了状态如何延续。**前者对应 Linux 的 tty 子系统和伪终端（PTY），后者对应 Agent 执行层最基础的一个设计选择。本篇按这个顺序展开。
+这三种现象分别出现在不同的场景里，但它们背后是同一个结构性问题。<strong>命令与 harness 之间有没有一个终端，决定了程序以为自己在和人说话还是在和管道说话；而 harness 是让每条命令都从头开始，还是一直保持同一个 shell，决定了状态如何延续。</strong>前者对应 Linux 的 tty 子系统和伪终端（PTY），后者对应 Agent 执行层最基础的一个设计选择。本篇按这个顺序展开。
 
 <aside class="duang-whisper" aria-label="Duang">
   <div class="duang-whisper-jar-row">
@@ -51,9 +51,9 @@ description: Agent 执行 git log 卡住、输出里混进 ^[[32m、export 过�
 
 今天的大多数人已经没有见过物理终端，但这条链路在内核里几乎原样保留了下来。具体来说，它由三层组成：
 
-- **终端设备驱动**：负责和底层的字节通道打交道。物理串口对应串口驱动，虚拟控制台对应 VT 驱动，而我们今天最常用的则是伪终端驱动；
-- **line discipline**（行规程）：位于驱动和读写进程之间，默认实现叫 N_TTY。回显、行编辑、换行符转换、控制字符转信号，全部发生在这一层；
-- **读写这个终端的进程**：shell、vim、less，以及任何把标准输入输出连到终端上的程序。
+- <strong>终端设备驱动</strong>：负责和底层的字节通道打交道。物理串口对应串口驱动，虚拟控制台对应 VT 驱动，而我们今天最常用的则是伪终端驱动；
+- <strong>line discipline</strong>（行规程）：位于驱动和读写进程之间，默认实现叫 N_TTY。回显、行编辑、换行符转换、控制字符转信号，全部发生在这一层；
+- <strong>读写这个终端的进程</strong>：shell、vim、less，以及任何把标准输入输出连到终端上的程序。
 
 ```mermaid
 flowchart TB
@@ -270,13 +270,13 @@ print(os.read(master, 4096))      # 相当于读屏幕：b'echo hi\r\nhi\r\n$ '
 
 理解了主从结构之后，会发现我们日常接触的很多程序本质上都是 PTY 主端的持有者：
 
-- **终端模拟器**（iTerm2、GNOME Terminal、VS Code 的集成终端）：把键盘事件写进主端，把读到的字节交给一个 VT100 兼容的解析器渲染成屏幕；
-- **sshd**：在服务端为每个带终端的连接分配一个 PTY，把网络上收到的字节写进主端，把读到的字节加密发回客户端。`ssh -T` 不分配 PTY，`ssh -t` 强制分配；
-- **tmux 和 screen**：它们自己是一层终端模拟器。tmux 为每个窗格持有一个 PTY 主端，同时又运行在外层终端的从端上，所以一次按键要经过两层 line discipline；
-- **script**：把一个程序放在 PTY 上运行，并把主端读到的全部字节写进文件，是观察真实终端字节流最简单的工具；
-- **expect** 和 Python 的 pexpect：在主端上按模式匹配输出、按脚本写入输入，用来自动化交互式程序；
-- **docker run -t**、`kubectl exec -t`：在容器内分配 PTY，再把主端的数据通过 API 转发给客户端；
-- **Agent harness**：当它选择给命令分配终端时，它就是这个列表里的新成员，并且需要独自完成终端模拟器和人共同完成的工作。
+- <strong>终端模拟器</strong>（iTerm2、GNOME Terminal、VS Code 的集成终端）：把键盘事件写进主端，把读到的字节交给一个 VT100 兼容的解析器渲染成屏幕；
+- <strong>sshd</strong>：在服务端为每个带终端的连接分配一个 PTY，把网络上收到的字节写进主端，把读到的字节加密发回客户端。`ssh -T` 不分配 PTY，`ssh -t` 强制分配；
+- <strong>tmux 和 screen</strong>：它们自己是一层终端模拟器。tmux 为每个窗格持有一个 PTY 主端，同时又运行在外层终端的从端上，所以一次按键要经过两层 line discipline；
+- <strong>script</strong>：把一个程序放在 PTY 上运行，并把主端读到的全部字节写进文件，是观察真实终端字节流最简单的工具；
+- <strong>expect</strong> 和 Python 的 pexpect：在主端上按模式匹配输出、按脚本写入输入，用来自动化交互式程序；
+- <strong>docker run -t</strong>、`kubectl exec -t`：在容器内分配 PTY，再把主端的数据通过 API 转发给客户端；
+- <strong>Agent harness</strong>：当它选择给命令分配终端时，它就是这个列表里的新成员，并且需要独自完成终端模拟器和人共同完成的工作。
 
 <details class="marginalia interview" open>
   <summary></summary>
@@ -363,9 +363,9 @@ pager tail: b'...\x1b[1mlen\x1b[0m(obj, /)\r\n    Return the number of items in 
 
 终端模拟器收到的字节流里，除了可见字符，还有大量以 ESC（0x1b）开头的控制序列。它们由 ECMA-48 标准定义，实际的兼容性通常参考 xterm 的 [ctlseqs](https://invisible-island.net/xterm/ctlseqs/ctlseqs.html) 文档。对 Agent 来说最常见的有三类：
 
-- **CSI 序列**（ESC `[` 开头）：`ESC[1;31m` 设置红色粗体，`ESC[0m` 复位，`ESC[K` 清除到行尾，`ESC[2J` 清屏，`ESC[?2004h` 和 `ESC[?2004l` 开启和关闭 bracketed paste；
-- **OSC 序列**（ESC `]` 开头，以 BEL 或 ESC `\` 结束）：设置窗口标题、输出超链接，以及第七节会用到的 OSC 133 命令边界标记；
-- **单字节控制字符**：`\r` 让光标回到行首，`\b` 后退一格。进度条就是靠 `\r` 不断覆盖同一行实现的。
+- <strong>CSI 序列</strong>（ESC `[` 开头）：`ESC[1;31m` 设置红色粗体，`ESC[0m` 复位，`ESC[K` 清除到行尾，`ESC[2J` 清屏，`ESC[?2004h` 和 `ESC[?2004l` 开启和关闭 bracketed paste；
+- <strong>OSC 序列</strong>（ESC `]` 开头，以 BEL 或 ESC `\` 结束）：设置窗口标题、输出超链接，以及第七节会用到的 OSC 133 命令边界标记；
+- <strong>单字节控制字符</strong>：`\r` 让光标回到行首，`\b` 后退一格。进度条就是靠 `\r` 不断覆盖同一行实现的。
 
 用 `script` 把几条命令放在 PTY 上运行，再用 `cat -v` 查看录下来的原始字节，可以直接看到这些序列：
 
@@ -469,17 +469,17 @@ hi agent
 
 这种模型能恢复的只是可以被序列化成脚本的状态。它无法恢复的是进程本身的状态：后台作业、打开的文件描述符、`ulimit` 以外的进程资源、一个正在运行的 REPL。`source .venv/bin/activate` 之所以能在快照模型下生效，是因为 activate 脚本做的事情只是修改 PATH、设置 VIRTUAL_ENV 和定义一个 `deactivate` 函数，这些恰好都能被 `export -p` 和 `declare -f` 采集到。
 
-**Claude Code 的做法。**根据 Claude Code [官方文档](https://code.claude.com/docs/en/tools-reference)对 Bash 工具的说明，它属于模型 A 的一个变体：每条命令运行在独立的进程里；工作目录会延续，但只有前台命令以退出码 0 结束、并且结束时位于项目目录或额外授权的目录内时才会延续，否则会重置到项目目录，并在工具结果后附上 `Shell cwd was reset to <dir>`；环境变量不延续，一条命令里的 `export` 在下一条命令里不可用；它启动非交互 shell，source 用户的 `~/.zshrc` 或 `~/.bashrc`，并把采集到的别名、函数和 shell 选项应用到后续命令上。需要环境变量跨命令延续时，文档建议在启动前设置 `CLAUDE_ENV_FILE` 指向一个脚本，或者用 SessionStart hook 填充它。前台命令默认超时两分钟，上限默认十分钟，分别由 `BASH_DEFAULT_TIMEOUT_MS` 和 `BASH_MAX_TIMEOUT_MS` 控制。
+<strong>Claude Code 的做法。</strong>根据 Claude Code [官方文档](https://code.claude.com/docs/en/tools-reference)对 Bash 工具的说明，它属于模型 A 的一个变体：每条命令运行在独立的进程里；工作目录会延续，但只有前台命令以退出码 0 结束、并且结束时位于项目目录或额外授权的目录内时才会延续，否则会重置到项目目录，并在工具结果后附上 `Shell cwd was reset to <dir>`；环境变量不延续，一条命令里的 `export` 在下一条命令里不可用；它启动非交互 shell，source 用户的 `~/.zshrc` 或 `~/.bashrc`，并把采集到的别名、函数和 shell 选项应用到后续命令上。需要环境变量跨命令延续时，文档建议在启动前设置 `CLAUDE_ENV_FILE` 指向一个脚本，或者用 SessionStart hook 填充它。前台命令默认超时两分钟，上限默认十分钟，分别由 `BASH_DEFAULT_TIMEOUT_MS` 和 `BASH_MAX_TIMEOUT_MS` 控制。
 
 这正好解释了开篇第三个现象：`cd` 生效而 `export` 丢失，是一个有意为之的设计，而不是缺陷。从我的理解来看，这个取舍背后的考虑是可预期性：目录是几乎每条命令都依赖的上下文，值得延续；而任意环境变量的延续会让命令的行为依赖于不可见的历史。
 
-**Codex 的快照采集。**openai/codex 仓库里的 `codex-rs/shell-command/src/shell_snapshot_capture.rs`（本文核对的是 2026 年 12 月的 main 分支）为 bash 生成的采集脚本包含 `declare -f`（函数）、`shopt -p`（shopt 选项）、`set -o` 中处于开启状态的选项，以及 `alias -p`（别名），并在恢复前先执行 `unalias -a`，以免旧的别名与函数定义冲突。对 zsh 则分别使用 `functions`、`setopt` 和 `alias -L`。这与上面那个最小脚本是同一种思路，只是采集得更完整，并额外处理了凭据类环境变量的安全问题。
+<strong>Codex 的快照采集。</strong>openai/codex 仓库里的 `codex-rs/shell-command/src/shell_snapshot_capture.rs`（本文核对的是 2026 年 12 月的 main 分支）为 bash 生成的采集脚本包含 `declare -f`（函数）、`shopt -p`（shopt 选项）、`set -o` 中处于开启状态的选项，以及 `alias -p`（别名），并在恢复前先执行 `unalias -a`，以免旧的别名与函数定义冲突。对 zsh 则分别使用 `functions`、`setopt` 和 `alias -L`。这与上面那个最小脚本是同一种思路，只是采集得更完整，并额外处理了凭据类环境变量的安全问题。
 
 ### 7.2 模型 B：一个持久的 PTY 会话
 
 模型 B 的做法是，在 PTY 上启动一个交互式 shell，之后把每条命令写进主端，再从主端读回结果。它最大的优点是状态天然延续，不需要任何快照机制，并且交互式程序（REPL、需要确认的安装器、全屏工具）都能正常运行。然而，进程不再随命令退出，harness 必须自己回答几个原本由内核回答的问题。
 
-**第一个问题：命令什么时候结束。**常见的做法有三种。第一种是哨兵标记：在命令后面追加 `; echo __DONE_N__$?`，读到哨兵就认为命令结束，并从哨兵后面解析退出码。第二种是匹配提示符：把 PS1 设置成一个不太可能出现在输出里的字符串，读到它就认为 shell 回到了等待输入的状态。第三种是 OSC 133：让 shell 在提示符和命令前后输出 [semantic prompts](https://gitlab.freedesktop.org/Per_Bothner/specifications/-/blob/master/proposals/semantic-prompts.md) 约定的标记（`ESC]133;A` 表示提示符开始，`ESC]133;D;<退出码>` 表示命令结束），这是 iTerm2、WezTerm 等终端的 shell integration 识别命令边界的方式，VS Code 使用自己扩展的 OSC 633，同时兼容 133。
+<strong>第一个问题：命令什么时候结束。</strong>常见的做法有三种。第一种是哨兵标记：在命令后面追加 `; echo __DONE_N__$?`，读到哨兵就认为命令结束，并从哨兵后面解析退出码。第二种是匹配提示符：把 PS1 设置成一个不太可能出现在输出里的字符串，读到它就认为 shell 回到了等待输入的状态。第三种是 OSC 133：让 shell 在提示符和命令前后输出 [semantic prompts](https://gitlab.freedesktop.org/Per_Bothner/specifications/-/blob/master/proposals/semantic-prompts.md) 约定的标记（`ESC]133;A` 表示提示符开始，`ESC]133;D;<退出码>` 表示命令结束），这是 iTerm2、WezTerm 等终端的 shell integration 识别命令边界的方式，VS Code 使用自己扩展的 OSC 633，同时兼容 133。
 
 哨兵法有一个必须处理的细节。回显会让命令行本身先出现在输出里，而命令行里同样包含哨兵字符串。如果只匹配哨兵本身，harness 会在命令还没开始执行时就误判它已经结束。下面这个实验里的驱动只在哨兵后面紧跟数字时才认为命中，因为回显里哨兵后面跟着的是字面量 `$?`：
 
@@ -506,7 +506,7 @@ def run(cmd, timeout=3):
 
 这份输出同时暴露了第二个问题。第三条命令的结果开头有一个 `$ `，它是上一条命令结束后打印的提示符，只是在上一次读取时还没到达，于是被算进了下一条命令的输出。在持久会话里，读取是按时间切分的，而不是按命令切分的，任何边界判断都只能近似。
 
-**第二个问题：回显和终端装饰。**上面的输出里，每条命令的结果都以命令行本身的回显开头。实验表明，在会话里先执行一次 `stty -echo` 之后，回显就会消失，无论 bash 是否启用了 readline：
+<strong>第二个问题：回显和终端装饰。</strong>上面的输出里，每条命令的结果都以命令行本身的回显开头。实验表明，在会话里先执行一次 `stty -echo` 之后，回显就会消失，无论 bash 是否启用了 readline：
 
 ```text
 ['--norc', '--noprofile', '-i'] ['stty -echo\n'] => b'hi\r\n$ '
@@ -521,7 +521,7 @@ after: b'echo hi; echo __DONE__$?\r\n\x1b[?2004l\rhi\r\n__DONE__0\r\n\x1b[?2004h
 
 这些字节必须在交给模型之前清理掉，否则它们会出现在每一条命令的结果里。
 
-**第三个问题：shell 停在了别的状态。**哨兵法默认 shell 在命令结束后会回到提示符，但这个前提并不总是成立。下面两个实验分别展示了两种常见的失败方式：
+<strong>第三个问题：shell 停在了别的状态。</strong>哨兵法默认 shell 在命令结束后会回到提示符，但这个前提并不总是成立。下面两个实验分别展示了两种常见的失败方式：
 
 ```text
 unclosed quote => b'echo "unterminated; echo __DONE__$?\r\n> '
@@ -531,7 +531,7 @@ bash reaped: True exit code: 1
 
 第一种情况里，模型给出的命令少了一个引号，哨兵被吞进了未闭合的字符串，bash 打印出续行提示符 `> ` 等待更多输入，哨兵永远不会出现。第二种情况里，模型在会话里执行了 `set -e`，随后的 `false` 让整个 shell 退出，持久会话就此结束，之前积累的所有状态一并丢失。同类的情况还有 `exit`、`exec`、改坏 PS1 或 PROMPT_COMMAND、`trap` 了 SIGINT 等。在模型 A 里，这些都只影响一条命令；在模型 B 里，它们影响的是整个会话。
 
-**第四个问题：卡住时怎么办。**分页器、密码提示、交互式安装器都会让会话停在一个等待输入的状态。harness 通常在超时之后先向主端写入 `\x03`。根据第三节的实验，这会由 line discipline 转成 SIGINT 发给前台进程组，大多数程序会退出，bash 打印新的提示符，退出码为 130，会话得以保留。然而，有些程序会忽略或捕获 SIGINT（less 收到 `^C` 并不退出，需要 `q`；很多 REPL 收到 `^C` 只是取消当前输入），这时只能升级为终止整个会话，重建 PTY，再通过某种快照机制恢复状态。由此可见，模型 B 在最坏情况下仍然需要模型 A 的快照能力作为兜底。
+<strong>第四个问题：卡住时怎么办。</strong>分页器、密码提示、交互式安装器都会让会话停在一个等待输入的状态。harness 通常在超时之后先向主端写入 `\x03`。根据第三节的实验，这会由 line discipline 转成 SIGINT 发给前台进程组，大多数程序会退出，bash 打印新的提示符，退出码为 130，会话得以保留。然而，有些程序会忽略或捕获 SIGINT（less 收到 `^C` 并不退出，需要 `q`；很多 REPL 收到 `^C` 只是取消当前输入），这时只能升级为终止整个会话，重建 PTY，再通过某种快照机制恢复状态。由此可见，模型 B 在最坏情况下仍然需要模型 A 的快照能力作为兜底。
 
 <aside class="duang-whisper" aria-label="Duang">
   <div class="duang-whisper-jar-row">
@@ -621,14 +621,14 @@ bash reaped: True exit code: 1
 
 为了把前面的机制串起来，下面按时间顺序走一遍：一个采用模型 B 的 harness，执行模型给出的 `python3 -c 'help(len)'`，遇到分页器，最后在超时后恢复。每一步都标出是谁在做事。
 
-1. **t0，创建会话。**harness 打开 `/dev/ptmx` 得到主端，`fork` 出子进程。子进程调用 `setsid` 成为新会话的首进程，打开 `/dev/pts/0`，使其成为控制终端，把 0、1、2 指向它，然后 `exec` 交互式 bash。harness 用 `TIOCSWINSZ` 设置 40 行 132 列。
-2. **t1，bash 等待输入。**bash 初始化 readline，通过 `tcsetattr` 关闭 ICANON 和 ECHO，输出 `ESC[?2004h$ `。harness 读到提示符，认为会话就绪。
-3. **t2，写入命令。**harness 向主端写入 `python3 -c 'help(len)'; echo __DONE_1__$?\n`。这些字节经过 line discipline，由于此时处于非规范模式，每个字节立即交给 readline，readline 自己把它们回显出来。
-4. **t3，bash 执行命令。**readline 读到换行，把终端恢复为规范模式并输出 `ESC[?2004l`。bash 为这条命令创建新进程组，调用 `tcsetpgrp` 把它设为前台进程组，然后 `fork` 并 `exec` python3。
-5. **t4，程序检测终端。**pydoc 发现标准输出是终端，并且 TERM 不是 `dumb`，于是启动分页器 less，把帮助文本写入它的标准输入。less 通过 `tcsetattr` 关闭 ICANON 和 ECHO，但保留了 ISIG，画出第一屏和反色的 `(END)`，然后阻塞在读 `/dev/tty` 上。实验里在这一刻从主端读取 termios，得到的正是 `ISIG= True ICANON= False ECHO= False`。
-6. **t5，harness 等待哨兵。**主端源源不断地读到带转义序列的屏幕内容，但哨兵始终没有出现，因为 `echo __DONE_1__$?` 要等 python3 退出才会执行。
-7. **t6，超时，写入 Ctrl-C。**到达超时时间后，harness 向主端写入 `\x03`。由于 ISIG 仍然开启，line discipline 把它转成 SIGINT，发给前台进程组，也就是 python3 和 less 两个进程。然而，两者都捕获了这个信号：less 只是重绘了屏幕，主端读到的最后几个字节仍然是 `(END)`；pydoc 在等待分页器时同样忽略了中断。`ps` 显示两个进程都还在前台。
-8. **t7，升级处理。**harness 写入 `q`，less 输出 `ESC[?1049l` 离开备用屏幕、恢复终端设置后退出，python3 随之退出，bash 执行 `echo`，主端读到 `__DONE_1__0`，退出码为 0。如果写入 `q` 也无效，harness 只能关闭主端，内核向会话首进程 bash 发送 SIGHUP，再按进程组或 cgroup 清理残留进程，然后重建会话。
+1. <strong>t0，创建会话。</strong>harness 打开 `/dev/ptmx` 得到主端，`fork` 出子进程。子进程调用 `setsid` 成为新会话的首进程，打开 `/dev/pts/0`，使其成为控制终端，把 0、1、2 指向它，然后 `exec` 交互式 bash。harness 用 `TIOCSWINSZ` 设置 40 行 132 列。
+2. <strong>t1，bash 等待输入。</strong>bash 初始化 readline，通过 `tcsetattr` 关闭 ICANON 和 ECHO，输出 `ESC[?2004h$ `。harness 读到提示符，认为会话就绪。
+3. <strong>t2，写入命令。</strong>harness 向主端写入 `python3 -c 'help(len)'; echo __DONE_1__$?\n`。这些字节经过 line discipline，由于此时处于非规范模式，每个字节立即交给 readline，readline 自己把它们回显出来。
+4. <strong>t3，bash 执行命令。</strong>readline 读到换行，把终端恢复为规范模式并输出 `ESC[?2004l`。bash 为这条命令创建新进程组，调用 `tcsetpgrp` 把它设为前台进程组，然后 `fork` 并 `exec` python3。
+5. <strong>t4，程序检测终端。</strong>pydoc 发现标准输出是终端，并且 TERM 不是 `dumb`，于是启动分页器 less，把帮助文本写入它的标准输入。less 通过 `tcsetattr` 关闭 ICANON 和 ECHO，但保留了 ISIG，画出第一屏和反色的 `(END)`，然后阻塞在读 `/dev/tty` 上。实验里在这一刻从主端读取 termios，得到的正是 `ISIG= True ICANON= False ECHO= False`。
+6. <strong>t5，harness 等待哨兵。</strong>主端源源不断地读到带转义序列的屏幕内容，但哨兵始终没有出现，因为 `echo __DONE_1__$?` 要等 python3 退出才会执行。
+7. <strong>t6，超时，写入 Ctrl-C。</strong>到达超时时间后，harness 向主端写入 `\x03`。由于 ISIG 仍然开启，line discipline 把它转成 SIGINT，发给前台进程组，也就是 python3 和 less 两个进程。然而，两者都捕获了这个信号：less 只是重绘了屏幕，主端读到的最后几个字节仍然是 `(END)`；pydoc 在等待分页器时同样忽略了中断。`ps` 显示两个进程都还在前台。
+8. <strong>t7，升级处理。</strong>harness 写入 `q`，less 输出 `ESC[?1049l` 离开备用屏幕、恢复终端设置后退出，python3 随之退出，bash 执行 `echo`，主端读到 `__DONE_1__0`，退出码为 0。如果写入 `q` 也无效，harness 只能关闭主端，内核向会话首进程 bash 发送 SIGHUP，再按进程组或 cgroup 清理残留进程，然后重建会话。
 
 这条轨迹里的第 7 步值得单独强调。Ctrl-C 能否产生信号，取决于前台程序当时的 termios 设置，vim 这类程序会关闭 ISIG，自己处理 0x03；即使产生了信号，程序也可以捕获它，less 就是这样做的。因此，写入 `\x03` 只能作为第一级中断手段，而不能作为唯一的中断手段。
 
@@ -638,7 +638,7 @@ sequenceDiagram
   participant L as line discipline
   participant B as bash
   participant P as python3 / less (前台进程组)
-  H->>L: 写入 "python3 -c 'help(len)'; echo __DONE_1__$?\n"
+  H->>L: 写入 python3 -c 'help(len)' 和哨兵 echo __DONE_1__$?
   L->>B: 逐字节交给 readline (非规范模式)
   B->>B: tcsetattr 恢复规范模式, tcsetpgrp 切换前台组
   B->>P: fork + exec
@@ -656,17 +656,17 @@ sequenceDiagram
 
 ## 九、几个我曾经以为对、其实错的理解
 
-**理解一：加了 `-y` 和 `--non-interactive`，命令就不会卡住。**这些参数只覆盖程序作者预想到的提示。sudo、ssh、git 凭据询问读的是 `/dev/tty`，与标准输入无关。真正有效的兜底是让命令所在的会话没有控制终端，或者设置 `GIT_TERMINAL_PROMPT=0` 这类专门的变量，让这类询问直接失败。
+<strong>理解一：加了 `-y` 和 `--non-interactive`，命令就不会卡住。</strong>这些参数只覆盖程序作者预想到的提示。sudo、ssh、git 凭据询问读的是 `/dev/tty`，与标准输入无关。真正有效的兜底是让命令所在的会话没有控制终端，或者设置 `GIT_TERMINAL_PROMPT=0` 这类专门的变量，让这类询问直接失败。
 
-**理解二：不给终端，输出里就不会有转义序列。**第六节的进度条实验说明，并非所有程序都检查 isatty。不分配终端能消除大部分装饰，但 harness 仍然需要在输出侧剥离 `\r` 和 ESC 序列。
+<strong>理解二：不给终端，输出里就不会有转义序列。</strong>第六节的进度条实验说明，并非所有程序都检查 isatty。不分配终端能消除大部分装饰，但 harness 仍然需要在输出侧剥离 `\r` 和 ESC 序列。
 
-**理解三：Ctrl-C 等于杀掉当前命令。**Ctrl-C 只是让 line discipline 向前台进程组发送 SIGINT。程序可以捕获或忽略它，进入原始模式的程序甚至可以让它不再产生信号；后台进程组也收不到它。它是一种请求，而不是一种保证。
+<strong>理解三：Ctrl-C 等于杀掉当前命令。</strong>Ctrl-C 只是让 line discipline 向前台进程组发送 SIGINT。程序可以捕获或忽略它，进入原始模式的程序甚至可以让它不再产生信号；后台进程组也收不到它。它是一种请求，而不是一种保证。
 
-**理解四：关掉终端，里面的进程就都结束了。**第三节的实验说明，关闭主端只能确定地让会话首进程收到 SIGHUP，其余进程是否结束取决于 shell 是否转发，以及进程是否忽略了 SIGHUP。`nohup`、`setsid`、`disown` 都能让进程在终端关闭后继续存活。
+<strong>理解四：关掉终端，里面的进程就都结束了。</strong>第三节的实验说明，关闭主端只能确定地让会话首进程收到 SIGHUP，其余进程是否结束取决于 shell 是否转发，以及进程是否忽略了 SIGHUP。`nohup`、`setsid`、`disown` 都能让进程在终端关闭后继续存活。
 
-**理解五：持久会话更像人在操作，所以对模型更友好。**人在操作终端时，会看到续行提示符并补上引号，会看到 `(END)` 并按 `q`，会在 shell 意外退出后重新打开一个窗口。模型没有这块屏幕，也没有这些习惯。持久会话把这些隐性的人工处理全部变成了 harness 的显式责任，而 harness 往往只能通过超时去发现它们。
+<strong>理解五：持久会话更像人在操作，所以对模型更友好。</strong>人在操作终端时，会看到续行提示符并补上引号，会看到 `(END)` 并按 `q`，会在 shell 意外退出后重新打开一个窗口。模型没有这块屏幕，也没有这些习惯。持久会话把这些隐性的人工处理全部变成了 harness 的显式责任，而 harness 往往只能通过超时去发现它们。
 
-**理解六：`\n` 写进去，`\n` 读出来。**只要中间隔着 PTY，ONLCR 就会把输出的 `\n` 变成 `\r\n`，ICRNL 会把输入的 `\r` 变成 `\n`。按行切分 PTY 输出之前，需要先做换行符归一。
+<strong>理解六：`\n` 写进去，`\n` 读出来。</strong>只要中间隔着 PTY，ONLCR 就会把输出的 `\n` 变成 `\r\n`，ICRNL 会把输入的 `\r` 变成 `\n`。按行切分 PTY 输出之前，需要先做换行符归一。
 
 ## 十、动手实验
 
@@ -683,10 +683,10 @@ docker build -t linux-lab .
 
 然后按下面的顺序做，每一步都对应前文的一个结论：
 
-1. **终端与管道。**分别执行 `docker run --rm linux-lab bash -c 'tty; ls -l /proc/self/fd/1'` 和加 `-t` 的版本，再在加 `-t` 的版本里执行 `ls --color=auto -d / | cat -v` 和不带管道的版本，对比 isatty 对输出的影响，以及 `^M` 的来源。
-2. **termios。**在 `docker run --rm -it linux-lab bash` 里执行 `stty -a`，找到 `intr`、`icanon`、`echo`、`onlcr`、`tostop`；再执行 `stty raw -echo; stty -a; stty sane`，观察标志位和换行的变化。
-3. **录制屏幕字节。**`script -q -c 'ls --color=auto -d /etc /tmp' out.log && cat -v out.log`，辨认其中的 CSI 序列。
-4. **最小 PTY 驱动。**把下面的脚本保存为 `driver.py`，用 `docker run --rm -v $PWD:/lab:ro linux-lab python3 /lab/driver.py` 运行。然后试着去掉正则里的 `(\d+)`，观察回显如何导致误判。
+1. <strong>终端与管道。</strong>分别执行 `docker run --rm linux-lab bash -c 'tty; ls -l /proc/self/fd/1'` 和加 `-t` 的版本，再在加 `-t` 的版本里执行 `ls --color=auto -d / | cat -v` 和不带管道的版本，对比 isatty 对输出的影响，以及 `^M` 的来源。
+2. <strong>termios。</strong>在 `docker run --rm -it linux-lab bash` 里执行 `stty -a`，找到 `intr`、`icanon`、`echo`、`onlcr`、`tostop`；再执行 `stty raw -echo; stty -a; stty sane`，观察标志位和换行的变化。
+3. <strong>录制屏幕字节。</strong>`script -q -c 'ls --color=auto -d /etc /tmp' out.log && cat -v out.log`，辨认其中的 CSI 序列。
+4. <strong>最小 PTY 驱动。</strong>把下面的脚本保存为 `driver.py`，用 `docker run --rm -v $PWD:/lab:ro linux-lab python3 /lab/driver.py` 运行。然后试着去掉正则里的 `(\d+)`，观察回显如何导致误判。
 
 ```python
 import os, pty, re, select, time
@@ -728,10 +728,10 @@ for cmd in ["cd /tmp", "export FOO=bar", "pwd; echo $FOO", "false"]:
     print("   raw:", out[:160])
 ```
 
-5. **Ctrl-C 与前台进程组。**在驱动里写入 `sleep 100\n`，用 `ps -o pid,pgid,sid,tpgid,stat,comm -e` 查看进程组，然后写入 `b"\x03"`，再执行 `echo $?`，应当得到 130。
-6. **分页器。**把 TERM 设为 `xterm-256color`，写入 `python3 -c 'help(len)'\n`，确认读到 `(END)` 并在 `ps` 里看到 `pager`；写入 `\x03`，确认分页器仍在；再写入 `q`，然后改用 `PAGER=cat` 重试。把 TERM 改成 `dumb` 再试一次，观察分页器是否出现。
-7. **续行与 set -e。**写入一条少一个引号的命令，确认读到 `> `；再写入 `set -e; false`，用 `os.waitpid` 确认 bash 已经退出。
-8. **SIGHUP。**在会话里执行 `sleep 100 &`，然后关闭主端，分别在默认设置和 `trap '' HUP` 两种情况下观察 sleep 是否存活。
+5. <strong>Ctrl-C 与前台进程组。</strong>在驱动里写入 `sleep 100\n`，用 `ps -o pid,pgid,sid,tpgid,stat,comm -e` 查看进程组，然后写入 `b"\x03"`，再执行 `echo $?`，应当得到 130。
+6. <strong>分页器。</strong>把 TERM 设为 `xterm-256color`，写入 `python3 -c 'help(len)'\n`，确认读到 `(END)` 并在 `ps` 里看到 `pager`；写入 `\x03`，确认分页器仍在；再写入 `q`，然后改用 `PAGER=cat` 重试。把 TERM 改成 `dumb` 再试一次，观察分页器是否出现。
+7. <strong>续行与 set -e。</strong>写入一条少一个引号的命令，确认读到 `> `；再写入 `set -e; false`，用 `os.waitpid` 确认 bash 已经退出。
+8. <strong>SIGHUP。</strong>在会话里执行 `sleep 100 &`，然后关闭主端，分别在默认设置和 `trap '' HUP` 两种情况下观察 sleep 是否存活。
 
 ## 收尾
 

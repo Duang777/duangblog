@@ -9,7 +9,7 @@ tags:
 description: 云端 Agent 的每个任务都跑在一个容器或微虚拟机里。本文先拆开容器的组成：namespace、cgroup v2、overlayfs 分层和安全配置，再讲 gVisor 与 Firecracker 两条强隔离路线、快照与冷启动、云端沙箱的网络与凭据设计，最后整理一套分层排障方法，并复盘五类典型故障。所有实验都在容器里真实跑过。
 ---
 
-> **系列总览（共 4 篇）**
+> <strong>系列总览（共 4 篇）</strong>
 > ① 进程、文件描述符与缓冲　② 终端与 PTY　③ 本地沙箱：bwrap 与 socat（上一篇）　④ 容器、微虚拟机与排障（本篇）
 
 > 本篇想弄清四个问题：一个容器由哪几种内核机制拼成；cgroup v2 怎样限制内存、进程数和 CPU，超限之后分别会发生什么；容器、gVisor 和微虚拟机在隔离强度上差在哪里；以及 Agent 的命令在沙箱里失败时，应当按什么顺序去找证据。
@@ -30,7 +30,7 @@ description: 云端 Agent 的每个任务都跑在一个容器或微虚拟机里
 
 本篇的核心主张只有一句：
 
-**容器不是一种新的隔离原语，而是 namespace、cgroup、分层根文件系统和安全配置这几种内核机制的组合；排障的第一步，是判断问题落在哪一层，再到那一层的接口文件里读证据。**
+<strong>容器不是一种新的隔离原语，而是 namespace、cgroup、分层根文件系统和安全配置这几种内核机制的组合；排障的第一步，是判断问题落在哪一层，再到那一层的接口文件里读证据。</strong>
 
 前三篇分别讲了进程与缓冲、终端与 PTY、本地沙箱。本篇把视角从一台开发者的机器移到云端：先把容器拆开，再看比容器更强的两种隔离方式，最后整理一套可以照着执行的排障方法。
 
@@ -57,10 +57,10 @@ description: 云端 Agent 的每个任务都跑在一个容器或微虚拟机里
 
 在 Linux 上，内核里并不存在一个叫做容器的对象。我们平时说的容器，是一个普通进程在启动时被放进了以下四种机制里：
 
-- **namespace** 决定进程看得见什么：自己的 PID 编号、自己的网卡和路由表、自己的挂载树、自己的主机名。上一篇已经逐一讲过这些 namespace。
-- **cgroup** 决定进程用得了多少：内存上限、进程数上限、CPU 时间配额、磁盘 IO 带宽。
-- **根文件系统** 决定进程运行在什么样的文件环境里。容器镜像由多个只读层组成，运行时用 overlayfs 叠成一个可写的根目录。
-- **安全配置** 决定进程能做哪些危险的事：丢掉大部分 capabilities，加载 seccomp 过滤器，屏蔽 `/proc` 下的敏感路径。
+- <strong>namespace</strong> 决定进程看得见什么：自己的 PID 编号、自己的网卡和路由表、自己的挂载树、自己的主机名。上一篇已经逐一讲过这些 namespace。
+- <strong>cgroup</strong> 决定进程用得了多少：内存上限、进程数上限、CPU 时间配额、磁盘 IO 带宽。
+- <strong>根文件系统</strong> 决定进程运行在什么样的文件环境里。容器镜像由多个只读层组成，运行时用 overlayfs 叠成一个可写的根目录。
+- <strong>安全配置</strong> 决定进程能做哪些危险的事：丢掉大部分 capabilities，加载 seccomp 过滤器，屏蔽 `/proc` 下的敏感路径。
 
 ```mermaid
 flowchart LR
@@ -741,29 +741,29 @@ outside curl exit=7
 
 ### 9.5 五类典型故障复盘
 
-**故障一：137，没有堆栈。** 现象是命令以 137 退出，输出最后是 `Killed`。证据在 `memory.events`：`oom_kill` 计数增加说明是 OOM；没有增加，则要去找是谁发了 SIGKILL，常见的是 harness 的超时处理或宿主上的清理脚本。在 Docker 环境里，`docker inspect` 的 `OOMKilled` 字段给出同样的判断。处理方式是降低并发度、给测试设置 `--max-old-space-size` 之类的堆上限，或者申请更大的内存配额。
+<strong>故障一：137，没有堆栈。</strong> 现象是命令以 137 退出，输出最后是 `Killed`。证据在 `memory.events`：`oom_kill` 计数增加说明是 OOM；没有增加，则要去找是谁发了 SIGKILL，常见的是 harness 的超时处理或宿主上的清理脚本。在 Docker 环境里，`docker inspect` 的 `OOMKilled` 字段给出同样的判断。处理方式是降低并发度、给测试设置 `--max-old-space-size` 之类的堆上限，或者申请更大的内存配额。
 
-**故障二：fork 失败。** 现象是 `fork: Resource temporarily unavailable` 或者 `EAGAIN`，系统负载却不高。证据在 `pids.current`、`pids.max` 和 `pids.events`。线程计入配额这一点经常被忽略，`ps -eLf | wc -l` 可以统计包括线程在内的任务数。处理方式是找出繁殖进程的源头，或者在确认工作负载合理之后调高配额。
+<strong>故障二：fork 失败。</strong> 现象是 `fork: Resource temporarily unavailable` 或者 `EAGAIN`，系统负载却不高。证据在 `pids.current`、`pids.max` 和 `pids.events`。线程计入配额这一点经常被忽略，`ps -eLf | wc -l` 可以统计包括线程在内的任务数。处理方式是找出繁殖进程的源头，或者在确认工作负载合理之后调高配额。
 
-**故障三：DNS 解析失败。** 现象是 `Could not resolve host`。证据靠 strace 获取：看 `resolv.conf` 里的服务器地址，看向 53 端口的连接返回什么。`ENETUNREACH` 说明 namespace 里没有路由，连接被拒绝或超时说明出口策略不允许直连 DNS，此时应当检查工具是否使用了 `HTTPS_PROXY`。
+<strong>故障三：DNS 解析失败。</strong> 现象是 `Could not resolve host`。证据靠 strace 获取：看 `resolv.conf` 里的服务器地址，看向 53 端口的连接返回什么。`ENETUNREACH` 说明 namespace 里没有路由，连接被拒绝或超时说明出口策略不允许直连 DNS，此时应当检查工具是否使用了 `HTTPS_PROXY`。
 
-**故障四：端口被占用，却找不到进程。** 现象是 `EADDRINUSE`，`ss` 却看不到监听者。证据是比较 `/proc/<pid>/ns/net`，再用 `nsenter -t <pid> -n ss -tlnp` 进入目标 namespace 查看。另一种可能是上一次任务的 dev server 没有被清理干净，仍然在同一个 namespace 里运行，但属于另一个用户，非 root 的 `ss -p` 看不到其他用户的进程信息。处理方式是用第三节的 `cgroup.kill` 或 PID namespace 的整体销毁来保证清理。
+<strong>故障四：端口被占用，却找不到进程。</strong> 现象是 `EADDRINUSE`，`ss` 却看不到监听者。证据是比较 `/proc/<pid>/ns/net`，再用 `nsenter -t <pid> -n ss -tlnp` 进入目标 namespace 查看。另一种可能是上一次任务的 dev server 没有被清理干净，仍然在同一个 namespace 里运行，但属于另一个用户，非 root 的 `ss -p` 看不到其他用户的进程信息。处理方式是用第三节的 `cgroup.kill` 或 PID namespace 的整体销毁来保证清理。
 
-**故障五：磁盘已满，df 却显示有空间。** 现象是 `No space left on device`。证据要分别查看可写层和下层：overlay 的 `df` 报告的是上层文件系统的空间，修改下层的大文件会触发整份 copy-up。还有一种相似的情况是 inode 耗尽，`df -i` 可以看到。处理方式是避免原地修改镜像里的大文件，把大文件放到单独挂载的卷上。
+<strong>故障五：磁盘已满，df 却显示有空间。</strong> 现象是 `No space left on device`。证据要分别查看可写层和下层：overlay 的 `df` 报告的是上层文件系统的空间，修改下层的大文件会触发整份 copy-up。还有一种相似的情况是 inode 耗尽，`df -i` 可以看到。处理方式是避免原地修改镜像里的大文件，把大文件放到单独挂载的卷上。
 
 ## 十、Agent 场景里的常见错误理解
 
-**错误理解一：容器就是轻量的虚拟机。** 容器没有自己的内核，第四节的 `uname -r` 实验已经说明了这一点。容器和虚拟机的差别不在大小，而在于不可信代码的系统调用由谁执行。在多租户的场景里，这一差别决定了安全边界。
+<strong>错误理解一：容器就是轻量的虚拟机。</strong> 容器没有自己的内核，第四节的 `uname -r` 实验已经说明了这一点。容器和虚拟机的差别不在大小，而在于不可信代码的系统调用由谁执行。在多租户的场景里，这一差别决定了安全边界。
 
-**错误理解二：137 就是内存不够。** 137 只说明进程死于 SIGKILL。OOM、超时后的 `kill -9`、`cgroup.kill`、`docker stop` 超过宽限期，都会得到 137。Agent 应当读取 `memory.events` 或 `OOMKilled` 再下结论。
+<strong>错误理解二：137 就是内存不够。</strong> 137 只说明进程死于 SIGKILL。OOM、超时后的 `kill -9`、`cgroup.kill`、`docker stop` 超过宽限期，都会得到 137。Agent 应当读取 `memory.events` 或 `OOMKilled` 再下结论。
 
-**错误理解三：杀掉主进程就清理干净了。** 第一篇已经说明，进程组和父子关系都有漏网之鱼。可靠的清理边界是 cgroup 或 PID namespace：前者用 `cgroup.kill`，后者在 1 号进程退出时由内核杀掉整个 namespace 里的进程。
+<strong>错误理解三：杀掉主进程就清理干净了。</strong> 第一篇已经说明，进程组和父子关系都有漏网之鱼。可靠的清理边界是 cgroup 或 PID namespace：前者用 `cgroup.kill`，后者在 1 号进程退出时由内核杀掉整个 namespace 里的进程。
 
-**错误理解四：限制了 CPU，任务就会报错。** CPU 配额超限只会节流，不会报错，表现为变慢和超时。看到超时，应当同时检查 `cpu.stat` 的 `nr_throttled`。
+<strong>错误理解四：限制了 CPU，任务就会报错。</strong> CPU 配额超限只会节流，不会报错，表现为变慢和超时。看到超时，应当同时检查 `cpu.stat` 的 `nr_throttled`。
 
-**错误理解五：断网就安全了。** Claude Code 的文档明确写到，网络访问设为 None 时，Claude Code 仍然可以和 Anthropic API 通信，数据仍有可能离开虚拟机。断网缩小了外发的通道，但只要 Agent 自己还在和模型通信，通道就不会是零。更可靠的做法是让沙箱里本来就没有值得外发的凭据。
+<strong>错误理解五：断网就安全了。</strong> Claude Code 的文档明确写到，网络访问设为 None 时，Claude Code 仍然可以和 Anthropic API 通信，数据仍有可能离开虚拟机。断网缩小了外发的通道，但只要 Agent 自己还在和模型通信，通道就不会是零。更可靠的做法是让沙箱里本来就没有值得外发的凭据。
 
-**错误理解六：快照可以无限复用。** 文件系统快照可以放心复用；带内存的快照被多次恢复时，随机数种子、熵池和令牌都会重复。快照应当在生成任何秘密之前制作，凭据在恢复之后注入。
+<strong>错误理解六：快照可以无限复用。</strong> 文件系统快照可以放心复用；带内存的快照被多次恢复时，随机数种子、熵池和令牌都会重复。快照应当在生成任何秘密之前制作，凭据在恢复之后注入。
 
 ## 十一、动手复现清单
 
