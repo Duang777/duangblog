@@ -13,6 +13,7 @@ description: 一点小想法。
 
 已整理：
 
+- [让 Claude Code 玩自己写的游戏](/posts/claude-code-playtest-and-verification/)
 - [文风可以交给 Agent，信息量不能：读 Addy Osmani《Good writing, with or without an agent》](/posts/good-writing-with-agents/)
 - [事件驱动架构的三项基本功：读 David Boyne《Fundamentals of event-driven architecture》](/posts/eda-fundamentals-boyne/)
 - [编排器的地基是一个终端多开器：读 AKR《vibe 一个 agent 编排器第一天》](/posts/terminal-multiplexer-orchestrator/)
