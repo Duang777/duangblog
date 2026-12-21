@@ -13,6 +13,7 @@ description: 一点小想法。
 
 已整理：
 
+- [同样是 PTC，Token 能差一倍：读 MiniMax Code 的分层并发 PTC，以及工具该放在哪一层](/posts/ptc-layered-tool-surface/)
 - [验证成为新的瓶颈：读 Anthropic《Migrating our Messages API to Rust》，以及一份可迁移的重构 SOP](/posts/rust-migration-production-verifier/)
 - [让 Claude Code 玩自己写的游戏](/posts/claude-code-playtest-and-verification/)
 - [文风可以交给 Agent，信息量不能：读 Addy Osmani《Good writing, with or without an agent》](/posts/good-writing-with-agents/)
